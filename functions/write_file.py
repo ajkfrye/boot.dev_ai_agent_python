@@ -7,11 +7,16 @@ schema_write_file = types.FunctionDeclaration(
     parameters=types.Schema(
         type=types.Type.OBJECT,
         properties={
-            "directory": types.Schema(
+            "file_path": types.Schema(
                 type=types.Type.STRING,
-                description="Directory path to list files from, relative to the working directory (default is the working directory itself)",
+                description="path of file to write",
+            ),
+            "content": types.Schema(
+                type=types.Type.STRING,
+                description="content to write",
             ),
         },
+        required=["file_path", "content"],
     ),
 )
 

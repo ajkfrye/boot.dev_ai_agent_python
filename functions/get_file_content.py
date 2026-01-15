@@ -2,17 +2,18 @@ import os
 from config import MAX_CHARS
 from google.genai import types
 
-schema_get_files_content = types.FunctionDeclaration(
+schema_get_file_content = types.FunctionDeclaration(
     name="get_file_content",
     description="Gets the content of a file",
     parameters=types.Schema(
         type=types.Type.OBJECT,
         properties={
-            "directory": types.Schema(
+            "file_path": types.Schema(
                 type=types.Type.STRING,
-                description="Directory path to list files from, relative to the working directory (default is the working directory itself)",
+                description="file path to pull content from",
             ),
         },
+        required=["file_path"],
     ),
 )
 
