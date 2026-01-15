@@ -21,37 +21,35 @@ def main():
 
     messages = [types.Content(role="user", parts=[types.Part(text=args.user_prompt)])]
 
-    response = client.models.generate_content(
-        model="gemini-2.5-flash",
-        contents=messages,
-        config=types.GenerateContentConfig(
-            tools=[available_functions], system_instruction=system_prompt, temperature=0
-        ),
-    )
+    for _ in range(20):
+        response = client.models.generate_content(
+            model="gemini-2.5-flash",
+            contents=messages,
+            config=types.GenerateContentConfig(
+                tools=[available_functions],
+                system_instruction=system_prompt,
+                temperature=0,
+            ),
+        )
 
-    if response.usage_metadata is None:
-        raise RuntimeError("usage_metadata is 'None', possible failed API request.")
+        function_responses = []
 
-    if args.verbose:
-        print(f"User prompt: {messages}")
-        print(f"Prompt tokens: {response.usage_metadata.prompt_token_count}")
-        print(f"Response tokens: {response.usage_metadata.candidates_token_count}")
-    function_results = []
-    if response.function_calls:
-        for function_call in response.function_calls:
-            function_call_result = call_function(function_call, verbose=args.verbose)
-            if not function_call_result.parts:
-                raise Exception("empty .parts list")
-            if function_call_result.parts[0].function_response is None:
-                raise Exception("FunctionResponse is None")
-            if function_call_result.parts[0].function_response.response is None:
-                raise Exception("FunctionResponse.response is None")
-            function_results.append(function_call_result.parts[0])
-            if args.verbose:
-                print(f"-> {function_call_result.parts[0].function_response.response}")
+        if response.candidates:
+            for candidate in response.candidates:
+                messages.append(candidate.content)
+                for part in candidate.content.parts:
+                    if part.function_call:
+                        result = call_function(part.function_call)
+                        function_responses.append(result.parts[0])
+        if function_responses:
+            messages.append(types.Content(role="user", parts=function_responses))
+        else:
+            print("Final response:")
+            print(response.text)
+            break
 
     else:
-        print(response.text)
+        print("Maximum iterations reached without a final response")
 
 
 if __name__ == "__main__":
